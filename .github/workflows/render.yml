@@ -40,6 +40,9 @@ jobs:
       - name: Render master video
         run: python scripts/render.py --output dist/celestial-archive.mp4 --seed 842713 --crf 15 --preset medium
 
+      - name: Build standalone browser preview
+        run: python scripts/build_preview.py
+
       - name: Run integrity and reproducibility tests
         run: python -m unittest discover -s tests -v
 
