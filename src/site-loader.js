@@ -1,99 +1,98 @@
-/* VOIDPHANTOMS site loader — plays the uploaded reference clip once before revealing the scene. */
+/* VOIDPHANTOMS site loader — the uploaded isometric-room sequence. */
 (() => {
   "use strict";
 
   const overlay = document.getElementById("site-loader");
   const video = document.getElementById("site-loader-media");
   const replay = document.getElementById("replayLoader");
-  const status = document.getElementById("status");
   if (!overlay || !video || !replay) return;
 
-  const MINIMUM_VISIBLE_MS = 3300;
-  const MAXIMUM_WAIT_MS = 12000;
+  const MIN_PASS_MS = 3300;
+  const MAX_SCENE_WAIT_MS = 12000;
   const FADE_MS = 390;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const pageStartedAt = performance.now();
-  let hideTimer = 0;
+
+  let visible = true;
+  let sceneReady = false;
+  let passRemaining = MIN_PASS_MS;
+  let passStartedAt = 0;
+  let passComplete = false;
+  let passTimer = 0;
   let pollTimer = 0;
   let fadeTimer = 0;
-  let visible = true;
-  let focusTarget = null;
-  let sceneIsReady = false;
-  let playbackStartedAt = 0;
-  let initialHideScheduled = false;
 
-  function requestPlayback(onStarted, onFailed) {
-    const playback = video.play();
-    if (playback && typeof playback.then === "function") {
-      playback.then(onStarted).catch(onFailed);
-    } else {
-      onStarted();
+  function pausePassClock() {
+    if (passTimer) {
+      window.clearTimeout(passTimer);
+      passTimer = 0;
+      passRemaining = Math.max(0, passRemaining - (performance.now() - passStartedAt));
     }
   }
 
-  function revealPage(restoreFocus = false) {
+  function maybeReveal() {
+    if (visible && sceneReady && passComplete) revealPage();
+  }
+
+  function schedulePassClock() {
+    if (!visible || document.hidden || passComplete) return;
+    passStartedAt = performance.now();
+    passTimer = window.setTimeout(() => {
+      passTimer = 0;
+      passRemaining = 0;
+      passComplete = true;
+      maybeReveal();
+    }, passRemaining);
+  }
+
+  function startVideoAtBeginning() {
+    video.pause();
+    try {
+      video.currentTime = 0;
+    } catch (_) {
+      // If metadata is not ready yet, the browser starts from the first available frame.
+    }
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(() => {
+        // The matching poster remains visible if autoplay is unavailable.
+      });
+    }
+  }
+
+  function revealPage() {
     if (!visible) return;
     visible = false;
-    window.clearTimeout(hideTimer);
+    pausePassClock();
     window.clearTimeout(pollTimer);
     overlay.classList.add("is-leaving");
     overlay.setAttribute("aria-hidden", "true");
     video.pause();
-    window.setTimeout(() => {
+    fadeTimer = window.setTimeout(() => {
       overlay.hidden = true;
       overlay.classList.remove("is-leaving");
       replay.disabled = false;
-      if (restoreFocus && focusTarget && typeof focusTarget.focus === "function") {
-        focusTarget.focus({ preventScroll: true });
-      }
     }, reducedMotion.matches ? 0 : FADE_MS);
   }
 
-  function finishInitialLoad() {
-    if (!sceneIsReady || initialHideScheduled || !visible) return;
-    initialHideScheduled = true;
-    const elapsed = playbackStartedAt ? performance.now() - playbackStartedAt : MINIMUM_VISIBLE_MS;
-    const remaining = Math.max(0, MINIMUM_VISIBLE_MS - elapsed);
-    hideTimer = window.setTimeout(() => revealPage(false), remaining);
-  }
-
-  function markSceneReady() {
-    sceneIsReady = true;
-    replay.disabled = false;
-    finishInitialLoad();
-  }
-
   function startReplay() {
-    if (reducedMotion.matches) {
-      if (status) status.textContent = "Loading animation is disabled by reduced-motion settings";
-      return;
-    }
-    window.clearTimeout(hideTimer);
-    window.clearTimeout(pollTimer);
+    if (reducedMotion.matches) return;
     window.clearTimeout(fadeTimer);
-    focusTarget = replay;
+    pausePassClock();
     visible = true;
-    initialHideScheduled = false;
+    passRemaining = MIN_PASS_MS;
+    passComplete = false;
     overlay.hidden = false;
     overlay.classList.remove("is-leaving");
     overlay.setAttribute("aria-hidden", "false");
-    try {
-      video.currentTime = 0;
-    } catch (_) {
-      // Metadata may still be loading; playback will begin at the first available frame.
-    }
-    requestPlayback(
-      () => {
-        hideTimer = window.setTimeout(() => revealPage(true), MINIMUM_VISIBLE_MS);
-      },
-      () => revealPage(true)
-    );
+    startVideoAtBeginning();
+    schedulePassClock();
   }
 
   function waitForScene() {
-    const elapsed = performance.now() - pageStartedAt;
-    if (window.sceneReady === true || elapsed >= MAXIMUM_WAIT_MS) {
-      markSceneReady();
+    if (window.sceneReady === true || performance.now() >= MAX_SCENE_WAIT_MS) {
+      sceneReady = true;
+      replay.disabled = false;
+      maybeReveal();
       return;
     }
     pollTimer = window.setTimeout(waitForScene, 40);
@@ -102,15 +101,24 @@
   replay.disabled = true;
   replay.addEventListener("click", startReplay);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && visible && !overlay.hidden) revealPage(true);
+    if (event.key === "Escape" && visible && !overlay.hidden) revealPage();
   });
+
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) video.pause();
-    else if (visible && !reducedMotion.matches) {
-      video.play().catch(() => {});
+    if (document.hidden) {
+      pausePassClock();
+      video.pause();
+    } else if (visible) {
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+      schedulePassClock();
     }
   });
-  window.addEventListener("pagehide", () => video.pause(), { once: true });
+
+  window.addEventListener("pagehide", () => {
+    pausePassClock();
+    video.pause();
+  }, { once: true });
 
   if (reducedMotion.matches) {
     visible = false;
@@ -121,15 +129,11 @@
     return;
   }
 
-  requestPlayback(
-    () => {
-      playbackStartedAt = performance.now();
-      finishInitialLoad();
-    },
-    () => {
-      playbackStartedAt = performance.now() - MINIMUM_VISIBLE_MS;
-      finishInitialLoad();
-    }
-  );
+  startVideoAtBeginning();
+  schedulePassClock();
   waitForScene();
+
+  reducedMotion.addEventListener?.("change", (event) => {
+    if (event.matches && visible) revealPage();
+  });
 })();

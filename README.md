@@ -6,7 +6,7 @@ This is original procedural artwork, not a slideshow or a sequence of generated 
 
 ## Preview
 
-Open `index.html` in a modern browser, or use the self-contained `preview.html` file. The site opens with the uploaded isometric-room loading animation on its original black stage. The 3.125-second recording is served as a silent, looped 480 × 480 VP9 clip; the loader waits for the Canvas scene and shows at least one full reference-length pass. Use **Preview site loading animation** in the control panel to replay it. The loader respects reduced-motion preferences. Rebuild the standalone preview after changing either browser script or loader media with `python scripts/build_preview.py`; it embeds the video as a data URL. Use the Previous / Next buttons or enter a seed to generate a different, reproducible arrangement. The browser preview is intentionally silent; the offline master renderer creates the accompanying stereo ambient score.
+Open `index.html` in a modern browser, or use the self-contained `preview.html` file. The site opens with the uploaded isometric-room loading animation on its original black stage. The complete 3.125-second video track is served as a silent, looped 400 × 400 VP9 clip; the loader waits for the Canvas scene and shows at least one full reference-length pass. Use **Preview site loading animation** in the control panel to replay it. The loader respects reduced-motion preferences. Rebuild the standalone preview after changing either browser script or loader media with `python scripts/build_preview.py`; it embeds the video as a data URL. Use the Previous / Next buttons or enter a seed to generate a different, reproducible arrangement. The browser preview is intentionally silent; the offline master renderer creates the accompanying stereo ambient score.
 
 ## Render the master MP4
 
@@ -43,6 +43,8 @@ src/scene.js                  Seeded Canvas preview scene and controls
 scripts/render.py             Offline NumPy/OpenCV master renderer + FFmpeg validation
 scripts/make_audio.py         Original procedural stereo ambient soundtrack
 scripts/build_preview.py      Builds the self-contained preview.html file
+assets/site-loader.webm       Optimized silent copy of the supplied loading video
+assets/site-loader-poster.webp Matching first-frame loading poster
 ART_DIRECTION.md              Algorithmic philosophy and conceptual seed
 tests/test_project.py          Reproducibility, source integrity and MP4 verification
 .github/workflows/render.yml   Automated render, tests and downloadable video artifact
@@ -52,9 +54,9 @@ tests/test_project.py          Reproducibility, source integrity and MP4 verific
 
 - Seeded random generators make the same seed reproduce the same frame composition.
 - The scene is built from mathematical surfaces, particle samples, architectural outlines, foliage, light fields and frame-timed transforms.
-- The generated master follows the uploaded reference's portrait framing (approximately 0.781 aspect ratio).
+- The generated master follows the film's portrait framing (approximately 0.781 aspect ratio).
 - The score is synthesized from oscillators, envelopes, filtered noise and bell partials; it contains no sampled commercial track.
-- No source images, stock footage or third-party visual assets are used.
+- The site loader uses the user-supplied isometric-room clip, optimized for web playback; the Celestial Archive film itself remains procedurally rendered.
 
 ## Rights
 
