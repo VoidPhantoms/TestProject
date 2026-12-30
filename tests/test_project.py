@@ -51,7 +51,8 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('PASS_FALLBACK_MS = 3600', loader)
         self.assertIn('window.sceneReady === true', loader)
         self.assertIn('replay.addEventListener("click", startReplay)', loader)
-        self.assertIn('video.addEventListener("ended", completePass)', loader)
+        self.assertIn('video.addEventListener("ended", handleVideoEnded)', loader)
+        self.assertIn('if (sceneReady)', loader)
         self.assertIn('video.addEventListener("error", schedulePlaybackFallback)', loader)
         self.assertIn('event.key === "Escape"', loader)
         self.assertIn('video.pause()', loader)
@@ -61,17 +62,18 @@ class ProjectIntegrityTests(unittest.TestCase):
         if ffprobe:
             info = json.loads(subprocess.check_output([
                 ffprobe, '-v', 'error', '-count_frames', '-show_entries',
-                'stream=codec_name,width,height,avg_frame_rate,codec_type,nb_read_frames:stream_tags=alpha_mode',
+                'stream=codec_name,width,height,avg_frame_rate,codec_type,nb_read_frames:stream_tags=alpha_mode:format=duration',
                 '-of', 'json', str(video_path)
             ], text=True))
             streams = info['streams']
             video = next(s for s in streams if s['codec_type'] == 'video')
             tags = {key.lower(): value for key, value in video.get('tags', {}).items()}
             self.assertEqual(video['codec_name'], 'vp9')
-            self.assertEqual((video['width'], video['height']), (1600, 1600))
+            self.assertEqual((video['width'], video['height']), (512, 512))
             self.assertEqual(video['avg_frame_rate'], '60/1')
             self.assertEqual(int(video['nb_read_frames']), 180)
             self.assertEqual(tags.get('alpha_mode'), '1')
+            self.assertAlmostEqual(float(info['format']['duration']), 3.0, delta=.02)
             self.assertEqual(len(streams), 1, 'Loader media must not include the source audio')
 
         subprocess.run(['node', '--check', str(ROOT / 'src' / 'site-loader.js')], check=True)

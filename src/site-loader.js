@@ -68,6 +68,14 @@
     }
   }
 
+  function handleVideoEnded() {
+    if (sceneReady) {
+      completePass();
+    } else {
+      startVideoAtBeginning();
+    }
+  }
+
   function revealPage() {
     if (!visible) return;
     visible = false;
@@ -114,7 +122,7 @@
   replay.disabled = true;
   replay.hidden = reducedMotion.matches;
   replay.addEventListener("click", startReplay);
-  video.addEventListener("ended", completePass);
+  video.addEventListener("ended", handleVideoEnded);
   video.addEventListener("error", schedulePlaybackFallback);
   reducedMotion.addEventListener?.("change", handleMotionPreferenceChange);
 
