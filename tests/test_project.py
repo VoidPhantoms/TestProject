@@ -41,6 +41,7 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertTrue(video_path.is_file())
         self.assertTrue(poster_path.is_file())
         self.assertIn('background:#000', index)
+        self.assertIn('width:min(82vmin,256px);height:min(82vmin,256px)', index)
         self.assertIn('autoplay muted loop playsinline preload="auto"', index)
         self.assertIn('src="assets/site-loader.webm"', index)
         self.assertIn('poster="assets/site-loader-poster.webp"', index)
