@@ -41,15 +41,18 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertTrue(video_path.is_file())
         self.assertTrue(poster_path.is_file())
         self.assertIn('background:#000', index)
-        self.assertIn('width:min(82vmin,256px);height:min(82vmin,256px)', index)
-        self.assertIn('autoplay muted loop playsinline preload="auto"', index)
+        self.assertIn('width:min(82vmin,320px);height:min(82vmin,320px)', index)
+        self.assertIn('autoplay muted playsinline preload="auto"', index)
+        self.assertNotIn('muted loop playsinline', index)
         self.assertIn('src="assets/site-loader.webm"', index)
         self.assertIn('poster="assets/site-loader-poster.webp"', index)
         self.assertIn('id="replayLoader"', index)
         self.assertIn('aria-hidden="true" tabindex="-1">', index)
-        self.assertIn('MIN_PASS_MS = 3300', loader)
+        self.assertIn('PASS_FALLBACK_MS = 3600', loader)
         self.assertIn('window.sceneReady === true', loader)
         self.assertIn('replay.addEventListener("click", startReplay)', loader)
+        self.assertIn('video.addEventListener("ended", completePass)', loader)
+        self.assertIn('video.addEventListener("error", schedulePlaybackFallback)', loader)
         self.assertIn('event.key === "Escape"', loader)
         self.assertIn('video.pause()', loader)
         self.assertIn('base64.b64encode', builder)
@@ -58,16 +61,18 @@ class ProjectIntegrityTests(unittest.TestCase):
         if ffprobe:
             info = json.loads(subprocess.check_output([
                 ffprobe, '-v', 'error', '-count_frames', '-show_entries',
-                'stream=codec_name,width,height,avg_frame_rate,codec_type,nb_read_frames',
+                'stream=codec_name,width,height,avg_frame_rate,codec_type,nb_read_frames:stream_tags=alpha_mode',
                 '-of', 'json', str(video_path)
             ], text=True))
             streams = info['streams']
             video = next(s for s in streams if s['codec_type'] == 'video')
+            tags = {key.lower(): value for key, value in video.get('tags', {}).items()}
             self.assertEqual(video['codec_name'], 'vp9')
-            self.assertEqual((video['width'], video['height']), (192, 192))
-            self.assertEqual(video['avg_frame_rate'], '24/1')
-            self.assertEqual(int(video['nb_read_frames']), 75)
-            self.assertEqual(len(streams), 1, 'Loader media must be silent')
+            self.assertEqual((video['width'], video['height']), (1600, 1600))
+            self.assertEqual(video['avg_frame_rate'], '60/1')
+            self.assertEqual(int(video['nb_read_frames']), 180)
+            self.assertEqual(tags.get('alpha_mode'), '1')
+            self.assertEqual(len(streams), 1, 'Loader media must not include the source audio')
 
         subprocess.run(['node', '--check', str(ROOT / 'src' / 'site-loader.js')], check=True)
         subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_preview.py')], check=True)
@@ -75,7 +80,7 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('id="site-loader-media"', preview)
         self.assertIn('data:video/webm;base64,', preview)
         self.assertIn('data:image/webp;base64,', preview)
-        self.assertIn('replay.addEventListener("click", startReplay)', preview)
+        self.assertIn('video.addEventListener("ended", completePass)', preview)
         self.assertNotIn('assets/site-loader.webm', preview)
         self.assertNotIn('assets/site-loader-poster.webp', preview)
 
