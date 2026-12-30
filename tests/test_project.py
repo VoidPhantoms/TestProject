@@ -43,7 +43,7 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('src="assets/site-loader.webm"', index)
         self.assertIn('id="replayLoader"', index)
         self.assertIn('@media(prefers-reduced-motion:reduce)', index)
-        self.assertIn('MINIMUM_VISIBLE_MS = 3100', loader)
+        self.assertIn('MINIMUM_VISIBLE_MS = 3300', loader)
         self.assertIn('window.sceneReady === true', loader)
         self.assertIn('replay.addEventListener("click", startReplay)', loader)
         self.assertIn('event.key === "Escape"', loader)
