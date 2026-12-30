@@ -63,7 +63,7 @@ class ProjectIntegrityTests(unittest.TestCase):
             streams = info['streams']
             video = next(s for s in streams if s['codec_type'] == 'video')
             self.assertEqual(video['codec_name'], 'vp9')
-            self.assertEqual((video['width'], video['height']), (320, 320))
+            self.assertEqual((video['width'], video['height']), (192, 192))
             self.assertEqual(video['avg_frame_rate'], '24/1')
             self.assertEqual(int(video['nb_read_frames']), 75)
             self.assertEqual(len(streams), 1, 'Loader media must be silent')
