@@ -31,9 +31,54 @@
     .timecode{position:absolute;right:17px;bottom:16px;color:#d9c59c;font:11px ui-monospace,monospace;text-shadow:0 1px 10px #000;pointer-events:none}
     @media(max-width:820px){body{padding:12px}.shell{grid-template-columns:1fr;gap:12px}.panel{min-height:0;padding:19px}.spacer{min-height:8px}.stage{min-height:0;max-height:none}canvas{max-height:none;width:min(100%,620px)}h1{font-size:29px}.stage-tag{font-size:8px}}
     @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+    /* Site loading animation prototype — a restrained lavender field, ring, dots and streak. */
+    .site-loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#999af2;color:#fff;opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
+    .site-loader[hidden]{display:none}
+    .site-loader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+    .site-loader-inner{width:min(100%,360px);text-align:center}
+    .loader-motif{position:relative;width:min(272px,78vw);height:204px;margin:0 auto 7px}
+    .loader-ring{position:absolute;left:calc(50% - 25px);top:calc(50% - 25px);width:50px;height:50px;border:4px solid rgba(255,255,255,.22);border-top-color:#fff;border-right-color:rgba(255,255,255,.88);border-radius:50%;animation:loader-spin 1.08s linear infinite}
+    .loader-ring:after{content:"";position:absolute;inset:-8px;border:1px solid rgba(255,255,255,.14);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%}
+    .loader-left-dots,.loader-top-dots,.loader-bottom-dots{position:absolute;display:flex;align-items:center;justify-content:center;gap:13px}
+    .loader-left-dots{left:3px;top:calc(50% - 3px)}
+    .loader-top-dots{left:50%;top:12px;transform:translateX(-50%);gap:16px}
+    .loader-bottom-dots{left:50%;bottom:12px;transform:translateX(-50%);gap:17px}
+    .loader-left-dots i,.loader-top-dots i,.loader-bottom-dots i{display:block;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.72;animation:loader-pulse 1.35s ease-in-out infinite}
+    .loader-left-dots i:nth-child(2),.loader-top-dots i:nth-child(2),.loader-bottom-dots i:nth-child(2){animation-delay:.18s;opacity:.92}
+    .loader-left-dots i:nth-child(3){animation-delay:.36s;width:6px;height:6px}
+    .loader-top-dots i:first-child,.loader-bottom-dots i:first-child{width:9px;height:9px}
+    .loader-bottom-dots i:last-child{width:8px;height:8px;animation-delay:.36s}
+    .loader-streak{position:absolute;left:calc(50% + 76px);top:calc(50% - 2px);width:55px;height:5px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden}
+    .loader-streak:after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.92);transform:scaleX(.18);transform-origin:left;animation:loader-streak 1.65s ease-in-out infinite}
+    .loader-wordmark{margin:3px 0 8px;color:rgba(255,255,255,.9);font-size:10px;font-weight:800;letter-spacing:.28em}
+    .loader-caption{min-height:22px;margin:0;color:#393b83;font-size:13px;font-weight:650;letter-spacing:.01em}
+    .loader-skip{margin-top:23px;padding:8px 17px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.13);color:#fff;font-size:11px;font-weight:650;letter-spacing:.04em;cursor:pointer;transition:background .18s,border-color .18s}
+    .loader-skip:hover{background:rgba(255,255,255,.23);border-color:#fff}
+    .loader-skip:focus-visible{outline:2px solid #fff;outline-offset:4px}
+    #replayLoader{grid-column:1/-1}
+    @keyframes loader-spin{to{transform:rotate(360deg)}}
+    @keyframes loader-pulse{0%,100%{opacity:.28;transform:scale(.78)}50%{opacity:1;transform:scale(1.14)}}
+    @keyframes loader-streak{0%,100%{transform:scaleX(.16);opacity:.45}50%{transform:scaleX(1);opacity:1}}
+    @media(max-width:520px){.site-loader{padding:18px}.loader-motif{height:188px}.loader-bottom-dots{bottom:8px}.loader-top-dots{top:8px}}
+    @media(prefers-reduced-motion:reduce){.loader-ring,.loader-left-dots i,.loader-top-dots i,.loader-bottom-dots i,.loader-streak:after{animation:none}.site-loader{transition:none}}
   </style>
 </head>
 <body>
+  <div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="Loading Celestial Archive">
+    <div class="site-loader-inner">
+      <div class="loader-motif" aria-hidden="true">
+        <span class="loader-top-dots"><i></i><i></i></span>
+        <span class="loader-left-dots"><i></i><i></i><i></i></span>
+        <span class="loader-ring"></span>
+        <span class="loader-streak"></span>
+        <span class="loader-bottom-dots"><i></i><i></i><i></i></span>
+      </div>
+      <p class="loader-wordmark">VOIDPHANTOMS</p>
+      <p class="loader-caption" id="loaderCaption">Preparing your experience</p>
+      <button class="loader-skip" id="skipLoader" type="button">Skip</button>
+    </div>
+  </div>
   <main class="shell">
     <aside class="panel" aria-label="Animation controls">
       <div class="eyebrow">VOIDPHANTOMS · GENERATIVE FILM 001</div>
@@ -53,6 +98,7 @@
         <button class="primary" id="playPause" type="button">Pause</button>
         <button id="restart" type="button">Restart</button>
         <button class="wide" id="soundToggle" type="button" aria-pressed="false">Sound: off in preview</button>
+        <button class="wide" id="replayLoader" type="button">Preview site loading animation</button>
       </div>
       <p class="status" id="status" role="status" aria-live="polite">Playing · 13.6 second loop</p>
       <div class="spacer"></div>
@@ -66,5 +112,6 @@
     </section>
   </main>
   <script src="src/scene.js"></script>
+  <script src="src/site-loader.js"></script>
 </body>
 </html>

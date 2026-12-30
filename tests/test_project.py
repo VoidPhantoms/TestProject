@@ -31,6 +31,34 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('window.setSceneSeed = setSeed', source)
         self.assertIn('COUNT = 24000', source)
 
+    def test_site_loader_is_accessible_replayable_and_embedded_in_preview(self):
+        index = (ROOT / 'index.html').read_text(encoding='utf-8')
+        loader = (ROOT / 'src' / 'site-loader.js').read_text(encoding='utf-8')
+        builder = (ROOT / 'scripts' / 'build_preview.py').read_text(encoding='utf-8')
+
+        self.assertIn('id="site-loader"', index)
+        self.assertIn('role="status"', index)
+        self.assertIn('aria-live="polite"', index)
+        self.assertIn('class="loader-ring"', index)
+        self.assertIn('class="loader-left-dots"', index)
+        self.assertIn('class="loader-streak"', index)
+        self.assertIn('id="skipLoader"', index)
+        self.assertIn('id="replayLoader"', index)
+        self.assertIn('@media(prefers-reduced-motion:reduce)', index)
+        self.assertIn('window.sceneReady === true', loader)
+        self.assertIn('replay.addEventListener("click", showLoader)', loader)
+        self.assertIn('event.key === "Escape"', loader)
+        self.assertIn('setTimeout(() => hideLoader(true), 2600)', loader)
+        self.assertIn('src/site-loader.js', index)
+        self.assertIn('src/site-loader.js', builder)
+
+        subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_preview.py')], check=True)
+        preview = (ROOT / 'preview.html').read_text(encoding='utf-8')
+        self.assertIn('id="site-loader"', preview)
+        self.assertIn('Preparing your experience', preview)
+        self.assertNotIn('src/site-loader.js', preview)
+        self.assertIn('replay.addEventListener("click", showLoader)', preview)
+
     def test_python_renderer_reproduces_same_seed(self):
         first = ProceduralScene(842713).render(0.8)
         second = ProceduralScene(842713).render(0.8)

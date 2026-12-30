@@ -6,7 +6,7 @@ This is original procedural artwork, not a slideshow or a sequence of generated 
 
 ## Preview
 
-Open `index.html` in a modern browser, or use the self-contained `preview.html` file. Rebuild the latter after changing the preview source with `python scripts/build_preview.py`. Use the Previous / Next buttons or enter a seed to generate a different, reproducible arrangement. The browser preview is intentionally silent; the offline master renderer creates the accompanying stereo ambient score.
+Open `index.html` in a modern browser, or use the self-contained `preview.html` file. The page starts with a lavender loading-animation prototype; use **Preview site loading animation** in the control panel to replay it. The loader is separate from the film renderer and respects reduced-motion preferences. Rebuild the standalone preview after changing either browser script with `python scripts/build_preview.py`. Use the Previous / Next buttons or enter a seed to generate a different, reproducible arrangement. The browser preview is intentionally silent; the offline master renderer creates the accompanying stereo ambient score.
 
 ## Render the master MP4
 
