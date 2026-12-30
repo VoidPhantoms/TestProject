@@ -11,6 +11,7 @@
   const MAX_SCENE_WAIT_MS = 12000;
   const FADE_MS = 390;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const initStartedAt = performance.now();
 
   let visible = true;
   let sceneReady = false;
@@ -89,7 +90,7 @@
   }
 
   function waitForScene() {
-    if (window.sceneReady === true || performance.now() >= MAX_SCENE_WAIT_MS) {
+    if (window.sceneReady === true || performance.now() - initStartedAt >= MAX_SCENE_WAIT_MS) {
       sceneReady = true;
       replay.disabled = false;
       maybeReveal();
