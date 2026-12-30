@@ -36,14 +36,11 @@ class ProjectIntegrityTests(unittest.TestCase):
         loader = (ROOT / 'src' / 'site-loader.js').read_text(encoding='utf-8')
         builder = (ROOT / 'scripts' / 'build_preview.py').read_text(encoding='utf-8')
         video_path = ROOT / 'assets' / 'site-loader.webm'
-        poster_path = ROOT / 'assets' / 'site-loader-poster.webp'
 
         self.assertTrue(video_path.is_file())
-        self.assertTrue(poster_path.is_file())
         self.assertIn('background:#000', index)
         self.assertIn('autoplay muted loop playsinline preload="auto"', index)
         self.assertIn('src="assets/site-loader.webm"', index)
-        self.assertIn('poster="assets/site-loader-poster.webp"', index)
         self.assertIn('id="replayLoader"', index)
         self.assertIn('@media(prefers-reduced-motion:reduce)', index)
         self.assertIn('MINIMUM_VISIBLE_MS = 3100', loader)
@@ -71,7 +68,6 @@ class ProjectIntegrityTests(unittest.TestCase):
         preview = (ROOT / 'preview.html').read_text(encoding='utf-8')
         self.assertIn('id="site-loader-media"', preview)
         self.assertIn('data:video/webm;base64,', preview)
-        self.assertIn('data:image/webp;base64,', preview)
         self.assertIn('replay.addEventListener("click", startReplay)', preview)
         self.assertNotIn('assets/site-loader.webm', preview)
         self.assertNotIn('assets/site-loader-poster.webp', preview)

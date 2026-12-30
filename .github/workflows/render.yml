@@ -55,6 +55,5 @@ jobs:
             dist/poster.jpg
             preview.html
             assets/site-loader.webm
-            assets/site-loader-poster.webp
           if-no-files-found: error
           retention-days: 30
