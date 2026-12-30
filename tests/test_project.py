@@ -31,33 +31,50 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('window.setSceneSeed = setSeed', source)
         self.assertIn('COUNT = 24000', source)
 
-    def test_site_loader_is_accessible_replayable_and_embedded_in_preview(self):
+    def test_site_loader_uses_uploaded_reference_video(self):
         index = (ROOT / 'index.html').read_text(encoding='utf-8')
         loader = (ROOT / 'src' / 'site-loader.js').read_text(encoding='utf-8')
         builder = (ROOT / 'scripts' / 'build_preview.py').read_text(encoding='utf-8')
+        video_path = ROOT / 'assets' / 'site-loader.webm'
+        poster_path = ROOT / 'assets' / 'site-loader-poster.webp'
 
-        self.assertIn('id="site-loader"', index)
-        self.assertIn('role="status"', index)
-        self.assertIn('aria-live="polite"', index)
-        self.assertIn('class="loader-ring"', index)
-        self.assertIn('class="loader-left-dots"', index)
-        self.assertIn('class="loader-streak"', index)
-        self.assertIn('id="skipLoader"', index)
+        self.assertTrue(video_path.is_file())
+        self.assertTrue(poster_path.is_file())
+        self.assertIn('background:#000', index)
+        self.assertIn('autoplay muted loop playsinline preload="auto"', index)
+        self.assertIn('src="assets/site-loader.webm"', index)
+        self.assertIn('poster="assets/site-loader-poster.webp"', index)
         self.assertIn('id="replayLoader"', index)
         self.assertIn('@media(prefers-reduced-motion:reduce)', index)
+        self.assertIn('MINIMUM_VISIBLE_MS = 3100', loader)
         self.assertIn('window.sceneReady === true', loader)
-        self.assertIn('replay.addEventListener("click", showLoader)', loader)
+        self.assertIn('replay.addEventListener("click", startReplay)', loader)
         self.assertIn('event.key === "Escape"', loader)
-        self.assertIn('setTimeout(() => hideLoader(true), 2600)', loader)
-        self.assertIn('src/site-loader.js', index)
-        self.assertIn('src/site-loader.js', builder)
+        self.assertIn('video.pause()', loader)
+        self.assertIn('base64.b64encode', builder)
+
+        ffprobe = __import__('shutil').which('ffprobe')
+        if ffprobe:
+            info = json.loads(subprocess.check_output([
+                ffprobe, '-v', 'error', '-show_entries',
+                'stream=codec_name,width,height,avg_frame_rate,codec_type',
+                '-of', 'json', str(video_path)
+            ], text=True))
+            streams = info['streams']
+            video = next(s for s in streams if s['codec_type'] == 'video')
+            self.assertEqual(video['codec_name'], 'vp9')
+            self.assertEqual((video['width'], video['height']), (560, 560))
+            self.assertEqual(video['avg_frame_rate'], '24/1')
+            self.assertEqual(len(streams), 1, 'Loader media must be silent')
 
         subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_preview.py')], check=True)
         preview = (ROOT / 'preview.html').read_text(encoding='utf-8')
-        self.assertIn('id="site-loader"', preview)
-        self.assertIn('Preparing your experience', preview)
-        self.assertNotIn('src/site-loader.js', preview)
-        self.assertIn('replay.addEventListener("click", showLoader)', preview)
+        self.assertIn('id="site-loader-media"', preview)
+        self.assertIn('data:video/webm;base64,', preview)
+        self.assertIn('data:image/webp;base64,', preview)
+        self.assertIn('replay.addEventListener("click", startReplay)', preview)
+        self.assertNotIn('assets/site-loader.webm', preview)
+        self.assertNotIn('assets/site-loader-poster.webp', preview)
 
     def test_python_renderer_reproduces_same_seed(self):
         first = ProceduralScene(842713).render(0.8)

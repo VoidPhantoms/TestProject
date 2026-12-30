@@ -1,70 +1,101 @@
-/* VOIDPHANTOMS site loader prototype. Kept separate from the film renderer. */
+/* VOIDPHANTOMS site loader — plays the uploaded reference clip once before revealing the scene. */
 (() => {
   "use strict";
 
   const overlay = document.getElementById("site-loader");
-  const caption = document.getElementById("loaderCaption");
-  const skip = document.getElementById("skipLoader");
+  const video = document.getElementById("site-loader-media");
   const replay = document.getElementById("replayLoader");
-  if (!overlay || !caption || !skip || !replay) return;
+  const status = document.getElementById("status");
+  if (!overlay || !video || !replay) return;
 
+  const MINIMUM_VISIBLE_MS = 3100;
+  const MAXIMUM_WAIT_MS = 12000;
+  const FADE_MS = 390;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let timer = 0;
-  let removeTimer = 0;
-  let returnFocus = null;
+  const pageStartedAt = performance.now();
+  let hideTimer = 0;
+  let pollTimer = 0;
+  let fadeTimer = 0;
+  let visible = true;
+  let focusTarget = null;
 
-  function hideLoader(restoreFocus = false) {
-    window.clearTimeout(timer);
+  function playReference() {
+    if (reducedMotion.matches) return;
+    const playback = video.play();
+    if (playback && typeof playback.catch === "function") {
+      playback.catch(() => {
+        // The poster remains visible if autoplay is unavailable in the browser.
+      });
+    }
+  }
+
+  function revealPage(restoreFocus = false) {
+    if (!visible) return;
+    visible = false;
+    window.clearTimeout(hideTimer);
+    window.clearTimeout(pollTimer);
     overlay.classList.add("is-leaving");
     overlay.setAttribute("aria-hidden", "true");
-    removeTimer = window.setTimeout(() => {
+    video.pause();
+    fadeTimer = window.setTimeout(() => {
       overlay.hidden = true;
       overlay.classList.remove("is-leaving");
-      if (restoreFocus && returnFocus && typeof returnFocus.focus === "function") {
-        returnFocus.focus({ preventScroll: true });
+      if (restoreFocus && focusTarget && typeof focusTarget.focus === "function") {
+        focusTarget.focus({ preventScroll: true });
       }
-    }, reducedMotion.matches ? 0 : 460);
+    }, reducedMotion.matches ? 0 : FADE_MS);
   }
 
-  function showLoader() {
+  function startReplay() {
     if (reducedMotion.matches) {
-      caption.textContent = "Motion is reduced by your device preference";
+      if (status) status.textContent = "Loading animation is disabled by reduced-motion settings";
       return;
     }
-    window.clearTimeout(timer);
-    window.clearTimeout(removeTimer);
-    returnFocus = replay;
-    caption.textContent = "Preparing your experience";
-    skip.textContent = "Skip";
+    window.clearTimeout(hideTimer);
+    window.clearTimeout(pollTimer);
+    window.clearTimeout(fadeTimer);
+    focusTarget = replay;
+    visible = true;
     overlay.hidden = false;
-    overlay.setAttribute("aria-hidden", "false");
     overlay.classList.remove("is-leaving");
-    window.requestAnimationFrame(() => skip.focus({ preventScroll: true }));
-    timer = window.setTimeout(() => hideLoader(true), 2600);
+    overlay.setAttribute("aria-hidden", "false");
+    try {
+      video.currentTime = 0;
+    } catch (_) {
+      // Metadata may still be loading; playback will begin at the first available frame.
+    }
+    playReference();
+    hideTimer = window.setTimeout(() => revealPage(true), MINIMUM_VISIBLE_MS);
   }
 
-  skip.addEventListener("click", () => hideLoader(true));
-  replay.addEventListener("click", showLoader);
+  function waitForScene() {
+    const elapsed = performance.now() - pageStartedAt;
+    if (window.sceneReady === true || elapsed >= MAXIMUM_WAIT_MS) {
+      const remaining = Math.max(0, MINIMUM_VISIBLE_MS - elapsed);
+      hideTimer = window.setTimeout(() => revealPage(false), remaining);
+      return;
+    }
+    pollTimer = window.setTimeout(waitForScene, 40);
+  }
+
+  replay.addEventListener("click", startReplay);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !overlay.hidden) hideLoader(true);
+    if (event.key === "Escape" && visible && !overlay.hidden) revealPage(true);
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) video.pause();
+    else if (visible) playReference();
+  });
+  window.addEventListener("pagehide", () => video.pause(), { once: true });
 
   if (reducedMotion.matches) {
+    visible = false;
     overlay.hidden = true;
     overlay.setAttribute("aria-hidden", "true");
+    video.pause();
     return;
   }
 
-  if (window.sceneReady === true) {
-    timer = window.setTimeout(() => hideLoader(false), 680);
-  } else {
-    timer = window.setTimeout(() => {
-      if (window.sceneReady === true) hideLoader(false);
-      else {
-        caption.textContent = "The scene is taking longer than expected";
-        skip.textContent = "Continue";
-        timer = window.setTimeout(() => hideLoader(false), 7000);
-      }
-    }, 7000);
-  }
+  playReference();
+  waitForScene();
 })();
