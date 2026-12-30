@@ -41,7 +41,7 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertTrue(video_path.is_file())
         self.assertTrue(poster_path.is_file())
         self.assertIn('background:#000', index)
-        self.assertIn('width:min(82vmin,256px);height:min(82vmin,256px)', index)
+        self.assertIn('width:min(82vmin,192px);height:min(82vmin,192px)', index)
         self.assertIn('autoplay muted playsinline preload="auto"', index)
         self.assertNotIn('muted loop playsinline', index)
         self.assertIn('src="assets/site-loader.webm"', index)
@@ -49,6 +49,8 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('id="replayLoader"', index)
         self.assertIn('aria-hidden="true" tabindex="-1">', index)
         self.assertIn('PLAYBACK_FALLBACK_MS = 3600', loader)
+        self.assertIn('video.addEventListener("playing", clearPlaybackFallback)', loader)
+        self.assertIn('video.addEventListener("waiting", schedulePlaybackFallback)', loader)
         self.assertIn('window.sceneReady === true', loader)
         self.assertIn('replay.addEventListener("click", startReplay)', loader)
         self.assertIn('video.addEventListener("ended", handleVideoEnded)', loader)
@@ -61,18 +63,16 @@ class ProjectIntegrityTests(unittest.TestCase):
         if ffprobe:
             info = json.loads(subprocess.check_output([
                 ffprobe, '-v', 'error', '-count_frames', '-show_entries',
-                'stream=codec_name,width,height,avg_frame_rate,codec_type,nb_read_frames:stream_tags=alpha_mode:format=duration',
+                'stream=codec_name,width,height,avg_frame_rate,codec_type,nb_read_frames:format=duration',
                 '-of', 'json', str(video_path)
             ], text=True))
             streams = info['streams']
             video = next(s for s in streams if s['codec_type'] == 'video')
-            tags = {key.lower(): value for key, value in video.get('tags', {}).items()}
             self.assertEqual(video['codec_name'], 'vp9')
-            self.assertEqual((video['width'], video['height']), (256, 256))
-            self.assertEqual(video['avg_frame_rate'], '60/1')
-            self.assertEqual(int(video['nb_read_frames']), 180)
-            self.assertEqual(tags.get('alpha_mode'), '1')
-            self.assertAlmostEqual(float(info['format']['duration']), 3.134, delta=.02)
+            self.assertEqual((video['width'], video['height']), (192, 192))
+            self.assertEqual(video['avg_frame_rate'], '24/1')
+            self.assertEqual(int(video['nb_read_frames']), 75)
+            self.assertAlmostEqual(float(info['format']['duration']), 3.125, delta=.02)
             self.assertEqual(len(streams), 1, 'Loader media must not include source audio')
 
         subprocess.run(['node', '--check', str(ROOT / 'src' / 'site-loader.js')], check=True)

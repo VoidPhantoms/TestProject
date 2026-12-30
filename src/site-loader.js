@@ -1,4 +1,4 @@
-/* VOIDPHANTOMS site loader — the uploaded transparent isometric-room sequence. */
+/* VOIDPHANTOMS site loader — the uploaded isometric-room sequence. */
 (() => {
   "use strict";
 
@@ -44,13 +44,13 @@
 
   function playFromCurrentPosition() {
     if (!visible || passComplete) return;
-    clearPlaybackFallback();
 
+    // A watchdog is armed before play() and cleared by the actual "playing" event.
+    // Successful playback must never be mistaken for a stalled animation.
+    schedulePlaybackFallback();
     const attempt = video.play();
-    if (attempt && typeof attempt.then === "function") {
-      attempt.then(schedulePlaybackFallback).catch(schedulePlaybackFallback);
-    } else {
-      schedulePlaybackFallback();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(schedulePlaybackFallback);
     }
   }
 
@@ -61,11 +61,10 @@
 
     const begin = () => {
       if (!visible || passComplete) return;
-      clearPlaybackFallback();
       try {
         video.currentTime = 0;
       } catch (_) {
-        // If seeking is not available yet, playback starts at its first decoded frame.
+        // If seeking is unavailable yet, playback starts at its first decoded frame.
       }
       playFromCurrentPosition();
     };
@@ -140,6 +139,9 @@
     replay.addEventListener("click", startReplay);
   }
 
+  video.addEventListener("playing", clearPlaybackFallback);
+  video.addEventListener("waiting", schedulePlaybackFallback);
+  video.addEventListener("stalled", schedulePlaybackFallback);
   video.addEventListener("ended", handleVideoEnded);
   video.addEventListener("error", schedulePlaybackFallback);
   reducedMotion.addEventListener?.("change", handleMotionPreferenceChange);
