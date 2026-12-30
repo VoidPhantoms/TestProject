@@ -1,14 +1,14 @@
-/* VOIDPHANTOMS site loader — the original transparent isometric-room sequence. */
+/* VOIDPHANTOMS site loader — the uploaded transparent isometric-room sequence. */
 (() => {
   "use strict";
 
   const overlay = document.getElementById("site-loader");
   const video = document.getElementById("site-loader-media");
   const replay = document.getElementById("replayLoader");
-  if (!overlay || !video || !replay) return;
+  if (!overlay || !video) return;
 
   const MAX_SCENE_WAIT_MS = 12000;
-  const PASS_FALLBACK_MS = 3600;
+  const PLAYBACK_FALLBACK_MS = 3600;
   const FADE_MS = 390;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const initStartedAt = performance.now();
@@ -17,7 +17,7 @@
   let sceneReady = false;
   let passComplete = false;
   let playbackFallbackTimer = 0;
-  let pollTimer = 0;
+  let scenePollTimer = 0;
   let fadeTimer = 0;
 
   function clearPlaybackFallback() {
@@ -37,33 +37,43 @@
   }
 
   function schedulePlaybackFallback() {
-    if (passComplete || !visible) return;
+    if (!visible || passComplete) return;
     clearPlaybackFallback();
-    playbackFallbackTimer = window.setTimeout(completePass, PASS_FALLBACK_MS);
+    playbackFallbackTimer = window.setTimeout(completePass, PLAYBACK_FALLBACK_MS);
+  }
+
+  function playFromCurrentPosition() {
+    if (!visible || passComplete) return;
+    clearPlaybackFallback();
+
+    const attempt = video.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(schedulePlaybackFallback).catch(schedulePlaybackFallback);
+    } else {
+      schedulePlaybackFallback();
+    }
   }
 
   function startVideoAtBeginning() {
+    if (!visible || passComplete) return;
     clearPlaybackFallback();
     video.pause();
 
-    const playFromStart = () => {
+    const begin = () => {
       if (!visible || passComplete) return;
+      clearPlaybackFallback();
       try {
         video.currentTime = 0;
       } catch (_) {
-        // The first decoded frame is used if the browser cannot seek yet.
+        // If seeking is not available yet, playback starts at its first decoded frame.
       }
-
-      const attempt = video.play();
-      if (attempt && typeof attempt.catch === "function") {
-        attempt.catch(schedulePlaybackFallback);
-      }
+      playFromCurrentPosition();
     };
 
     if (video.readyState >= 1) {
-      playFromStart();
+      begin();
     } else {
-      video.addEventListener("loadedmetadata", playFromStart, { once: true });
+      video.addEventListener("loadedmetadata", begin, { once: true });
       schedulePlaybackFallback();
     }
   }
@@ -80,20 +90,23 @@
     if (!visible) return;
     visible = false;
     clearPlaybackFallback();
-    window.clearTimeout(pollTimer);
+    window.clearTimeout(scenePollTimer);
     overlay.classList.add("is-leaving");
     overlay.setAttribute("aria-hidden", "true");
     video.pause();
+
     fadeTimer = window.setTimeout(() => {
       overlay.hidden = true;
       overlay.classList.remove("is-leaving");
-      replay.hidden = reducedMotion.matches;
-      replay.disabled = reducedMotion.matches;
+      if (replay) {
+        replay.hidden = reducedMotion.matches;
+        replay.disabled = reducedMotion.matches;
+      }
     }, reducedMotion.matches ? 0 : FADE_MS);
   }
 
   function startReplay() {
-    if (reducedMotion.matches) return;
+    if (reducedMotion.matches || !replay) return;
     window.clearTimeout(fadeTimer);
     visible = true;
     passComplete = false;
@@ -106,22 +119,27 @@
   function waitForScene() {
     if (window.sceneReady === true || performance.now() - initStartedAt >= MAX_SCENE_WAIT_MS) {
       sceneReady = true;
-      replay.disabled = reducedMotion.matches;
+      if (replay) replay.disabled = false;
       maybeReveal();
       return;
     }
-    pollTimer = window.setTimeout(waitForScene, 40);
+    scenePollTimer = window.setTimeout(waitForScene, 40);
   }
 
   function handleMotionPreferenceChange(event) {
-    replay.hidden = event.matches;
-    replay.disabled = event.matches || !sceneReady;
+    if (replay) {
+      replay.hidden = event.matches;
+      replay.disabled = event.matches || !sceneReady;
+    }
     if (event.matches && visible) revealPage();
   }
 
-  replay.disabled = true;
-  replay.hidden = reducedMotion.matches;
-  replay.addEventListener("click", startReplay);
+  if (replay) {
+    replay.disabled = true;
+    replay.hidden = reducedMotion.matches;
+    replay.addEventListener("click", startReplay);
+  }
+
   video.addEventListener("ended", handleVideoEnded);
   video.addEventListener("error", schedulePlaybackFallback);
   reducedMotion.addEventListener?.("change", handleMotionPreferenceChange);
@@ -132,12 +150,10 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      clearPlaybackFallback();
       video.pause();
     } else if (visible && !passComplete) {
-      const attempt = video.play();
-      if (attempt && typeof attempt.catch === "function") {
-        attempt.catch(schedulePlaybackFallback);
-      }
+      playFromCurrentPosition();
     }
   });
 
