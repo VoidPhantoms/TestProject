@@ -69,7 +69,7 @@ class ProjectIntegrityTests(unittest.TestCase):
             video = next(s for s in streams if s['codec_type'] == 'video')
             tags = {key.lower(): value for key, value in video.get('tags', {}).items()}
             self.assertEqual(video['codec_name'], 'vp9')
-            self.assertEqual((video['width'], video['height']), (512, 512))
+            self.assertEqual((video['width'], video['height']), (320, 320))
             self.assertEqual(video['avg_frame_rate'], '60/1')
             self.assertEqual(int(video['nb_read_frames']), 180)
             self.assertEqual(tags.get('alpha_mode'), '1')
