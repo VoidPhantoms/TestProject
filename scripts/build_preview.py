@@ -4,7 +4,7 @@ import base64
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-html = (ROOT / "index.html").read_text(encoding="utf-8")
+html = (ROOT / "celestial-archive.html").read_text(encoding="utf-8")
 script = (ROOT / "src" / "scene.js").read_text(encoding="utf-8")
 loader = (ROOT / "src" / "site-loader.js").read_text(encoding="utf-8")
 video = base64.b64encode((ROOT / "assets" / "site-loader.webm").read_bytes()).decode("ascii")

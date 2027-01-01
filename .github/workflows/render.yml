@@ -43,8 +43,13 @@ jobs:
       - name: Build standalone browser preview
         run: python scripts/build_preview.py
 
-      - name: Check loader JavaScript syntax
-        run: node --check src/site-loader.js
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check src/site-loader.js
+          node --check app.js
+          node --check prime.js
+          node --check cosmic-bg.js
+          node --check motion.js
 
       - name: Run integrity and reproducibility tests
         run: python -m unittest discover -s tests -v

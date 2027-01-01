@@ -17,7 +17,7 @@ from render import DURATION, FPS, FRAME_COUNT, H, W, ProceduralScene  # noqa: E4
 class ProjectIntegrityTests(unittest.TestCase):
     def test_required_sources_exist(self):
         required = [
-            'index.html', 'preview.html', 'src/scene.js', 'scripts/render.py', 'scripts/build_preview.py',
+            'index.html', 'celestial-archive.html', 'preview.html', 'src/scene.js', 'scripts/render.py', 'scripts/build_preview.py',
             'scripts/make_audio.py', 'ART_DIRECTION.md', 'README.md',
             'requirements.txt', '.github/workflows/render.yml',
         ]
@@ -32,7 +32,7 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('COUNT = 24000', source)
 
     def test_site_loader_uses_uploaded_reference_video(self):
-        index = (ROOT / 'index.html').read_text(encoding='utf-8')
+        index = (ROOT / 'celestial-archive.html').read_text(encoding='utf-8')
         loader = (ROOT / 'src' / 'site-loader.js').read_text(encoding='utf-8')
         builder = (ROOT / 'scripts' / 'build_preview.py').read_text(encoding='utf-8')
         video_path = ROOT / 'assets' / 'site-loader.webm'
@@ -84,6 +84,33 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('video.addEventListener("ended", handleVideoEnded)', preview)
         self.assertNotIn('assets/site-loader.webm', preview)
         self.assertNotIn('assets/site-loader-poster.webp', preview)
+
+
+    def test_portfolio_homepage_is_copied_without_ai_features(self):
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('<title>VoidPhantoms — Interactive Engineering Portfolio</title>', html)
+        self.assertIn('id="cosmic-background"', html)
+        self.assertIn('id="void-scene"', html)
+        self.assertIn('id="prime-chart"', html)
+        self.assertIn('id="living-preview"', html)
+        self.assertIn('id="command-dialog"', html)
+        self.assertIn('href="https://voidphantoms.github.io/TestProject/"', html)
+        self.assertIn('https://voidphantoms.github.io/VoidPhantoms/games/tic-tac-toe/', html)
+        self.assertIn('https://voidphantoms.github.io/VoidPhantoms/tools/scientific-calculator/', html)
+        self.assertNotIn('vp-ai-shell', html)
+        self.assertNotIn('workers.dev', html)
+        self.assertNotIn('assistant.js', html)
+        self.assertNotIn('assistant.css', html)
+        self.assertNotIn('mr-void-mascot.svg', html)
+        for relative in (
+            'app.js', 'prime.js', 'cosmic-bg.js', 'motion.js',
+            'styles.css', 'prime.css', 'cosmic-bg.css', 'motion.css',
+            'offline-arcade-link.css', 'brand-identity.css',
+            'favicon.svg', 'assets/voidphantoms-original-logo.svg',
+            'assets/agent-skills-library-preview.webp', 'assets/orrery-app-preview.webp',
+        ):
+            with self.subTest(path=relative):
+                self.assertTrue((ROOT / relative).is_file(), relative)
 
     def test_python_renderer_reproduces_same_seed(self):
         first = ProceduralScene(842713).render(0.8)

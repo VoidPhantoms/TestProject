@@ -1,63 +1,40 @@
-# VOIDPHANTOMS — Celestial Archive
+# VOIDPHANTOMS — Portfolio Demonstration
 
-A reproducible, code-driven fantasy transformation film. A midnight-indigo book opens on a stone plinth; its luminous point field settles into a leafy tower with a lantern pavilion, a descending golden helix, and floating lanterns.
+This repository hosts a demonstration copy of the **VoidPhantoms portfolio homepage**. The homepage's visual design, sections, colour system, typography, motion, interactive Three.js hero, public GitHub metrics, project cards, navigation and responsive layout are copied from the source portfolio.
 
-This is original procedural artwork, not a slideshow or a sequence of generated stills. NumPy constructs the seeded point distributions, OpenCV draws the particle fields and architecture, and FFmpeg encodes the deterministic 30 fps master. A browser-based Canvas preview is included for seed exploration and playback.
+**The source repository is not modified by this project.** This copy intentionally excludes the Mr Void / Cloudflare AI assistant panel, its client script and its styles. The homepage remains a front-end demonstration; its public statistics are retrieved from GitHub's public API. Links to the portfolio's separate games and tools continue to open their original published pages.
 
-## Preview
+## Live pages
 
-Open `index.html` in a modern browser, or use the self-contained `preview.html` file. The page begins with the uploaded isometric-room animation on a black stage. The committed lightweight VP9 loader is 192 × 192 at 24 fps (75 frames, about 3.125 seconds) with its source audio removed; it is displayed at native size to avoid upscaling. This is a web-optimized frame-rate conversion of the supplied 60 fps source, so it preserves the same visual sequence and timing but not every original source frame. The animation repeats while the Canvas scene initializes, then completes its current pass and fades away. Use **Preview site loading animation** in the control panel to replay it. Reduced-motion preferences skip the animated overlay; the static poster remains available if video playback fails. Rebuild the standalone preview after changing either browser script or loader media with `python scripts/build_preview.py`; it embeds the video as a data URL. Use the Previous / Next buttons or enter a seed to generate a different, reproducible arrangement. The browser preview is intentionally silent; the offline master renderer creates the accompanying stereo ambient score.
+- Portfolio demonstration: https://voidphantoms.github.io/TestProject/
+- Celestial Archive creative project: https://voidphantoms.github.io/TestProject/celestial-archive.html
 
-## Render the master MP4
+## Homepage structure
 
-Requirements:
-- Python 3.10 or newer
-- FFmpeg and FFprobe with H.264 (`libx264`) and AAC encoders
-- Python packages from `requirements.txt`
+- `index.html` — copied portfolio homepage, with the assistant removed.
+- `styles.css`, `prime.css`, `cosmic-bg.css`, `motion.css`, `offline-arcade-link.css`, `brand-identity.css` — original visual system.
+- `app.js`, `prime.js`, `cosmic-bg.js`, `motion.js` — original homepage interactions and animation.
+- `assets/` — homepage logo and project preview images.
+- `arcade-offline.html`, `offline-arcade-register.js`, `offline-arcade-sw.js` — self-contained offline arcade entry and fallback.
+- `celestial-archive.html`, `src/`, `assets/site-loader.*` — the earlier Celestial Archive canvas film and its loading animation.
+
+The original homepage uses Three.js from jsDelivr and Google Fonts. The public GitHub metrics and repository summaries are fetched at runtime from GitHub's public API. Those external services need a network connection; the main page structure and local styling do not.
+
+## Celestial Archive renderer
+
+The Celestial Archive remains available as a separate page so the previous TestProject work is retained. Its source film is generated deterministically with NumPy/OpenCV and encoded by FFmpeg. The browser preview is rebuilt from `celestial-archive.html` and `src/scene.js` by `scripts/build_preview.py`; the supplied loader clip is embedded into the standalone preview.
+
+Install dependencies and render the master film:
 
 ```bash
 python -m pip install -r requirements.txt
 python scripts/render.py
+python scripts/build_preview.py
+python -m unittest discover -s tests -v
 ```
 
-Output: `dist/celestial-archive.mp4` — 1080 × 1384, 30 fps, 13.6 seconds, H.264 video and 48 kHz stereo AAC audio. The renderer writes `dist/poster.jpg` and the procedural audio intermediate `dist/ambient.wav` as well.
+GitHub Actions runs the render and test suite on pushes to `main`, checks all browser JavaScript for syntax errors, and publishes the generated MP4, poster and standalone preview as a workflow artifact.
 
-Choose a different seed, output location, or encoder quality:
+## Rights and provenance
 
-```bash
-python scripts/render.py --seed 20261229 --output dist/alternate.mp4 --crf 15 --preset medium
-```
-
-Lower CRF values preserve more detail at the cost of a larger file. `--preset slow` may improve compression efficiency; `--preset faster` trades some compression efficiency for speed.
-
-## GitHub Actions
-
-Pushing to `main` runs `.github/workflows/render.yml`. The workflow installs the renderer dependencies, regenerates the MP4, runs the test suite, and uploads the MP4 and poster as the `celestial-archive-video` workflow artifact (30-day retention). You can also run it manually from the repository's Actions tab.
-
-## Project map
-
-```text
-index.html                    Responsive preview and accessible seed/playback controls
-preview.html                  Single-file version of the interactive preview
-src/scene.js                  Seeded Canvas preview scene and controls
-scripts/render.py             Offline NumPy/OpenCV master renderer + FFmpeg validation
-scripts/make_audio.py         Original procedural stereo ambient soundtrack
-scripts/build_preview.py      Builds the self-contained preview.html file
-assets/site-loader.webm       Optimized silent copy of the supplied loading video
-assets/site-loader-poster.webp Matching first-frame loading poster
-ART_DIRECTION.md              Algorithmic philosophy and conceptual seed
-tests/test_project.py          Reproducibility, source integrity and MP4 verification
-.github/workflows/render.yml   Automated render, tests and downloadable video artifact
-```
-
-## Technical and creative notes
-
-- Seeded random generators make the same seed reproduce the same frame composition.
-- The scene is built from mathematical surfaces, particle samples, architectural outlines, foliage, light fields and frame-timed transforms.
-- The generated master follows the film's portrait framing (approximately 0.781 aspect ratio).
-- The score is synthesized from oscillators, envelopes, filtered noise and bell partials; it contains no sampled commercial track.
-- The site loader uses the user-supplied isometric-room clip, optimized for web playback; the Celestial Archive film itself remains procedurally rendered.
-
-## Rights
-
-Original project code, soundtrack and generated video: © 2026 VoidPhantoms. All rights reserved unless the repository owner adds a separate license.
+The homepage is a demonstration copy of the VoidPhantoms source portfolio. Its design, source files and media remain the property of their respective rights holders. The separately adapted Offline Arcade component retains its upstream attribution and licence in `OFFLINE_ARCADE_LICENSE.txt`. The Celestial Archive artwork and rendering code remain part of this repository's original project.
