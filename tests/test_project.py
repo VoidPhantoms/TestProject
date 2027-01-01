@@ -198,3 +198,13 @@ class ProjectIntegrityTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+    def test_hero_typography_has_clear_headline_body_and_label_hierarchy(self):
+        css = (ROOT / 'hero-layout.css').read_text(encoding='utf-8')
+        self.assertIn('font-size:clamp(3.55rem,6.15vw,6rem)', css)
+        self.assertIn('font-size:clamp(15px,1.12vw,16.5px)', css)
+        self.assertIn('.hero-redesign .hero-feature-copy strong', css)
+        self.assertIn('.hero-redesign .hero-feature-copy span', css)
+        self.assertIn('@media(max-width:760px)', css)
+        self.assertIn('@media(max-width:420px)', css)
