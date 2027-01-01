@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.dist-cache/
+dist/frames/
+dist/reviewframes/
+dist/*.wav
+dist/*.mp4
+dist/*.jpg
+tmp/
