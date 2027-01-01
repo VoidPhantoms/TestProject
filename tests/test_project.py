@@ -112,6 +112,36 @@ class ProjectIntegrityTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertTrue((ROOT / relative).is_file(), relative)
 
+
+    def test_hero_matches_reference_layout_and_preserves_destinations(self):
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        hero = html.split('<section class="hero section-wrap hero-redesign" id="top"', 1)[1].split('</section>', 1)[0]
+        self.assertLess(hero.index('class="hero-copy"'), hero.index('class="hero-visual"'))
+        self.assertLess(hero.index('class="hero-visual"'), hero.index('class="hero-feature-strip"'))
+        self.assertIn('class="hero-quicklinks"', hero)
+        self.assertIn('id="void-scene"', hero)
+        self.assertIn('class="hero-feature-card"', hero)
+        for destination in (
+            'https://voidphantoms.github.io/VoidPhantoms/games/voting/',
+            'https://github.com/VoidPhantoms',
+            'https://voidphantoms.github.io/VoidPhantoms/games/tic-tac-toe/',
+            'https://voidphantoms.github.io/VoidPhantoms/tools/scientific-calculator/',
+            'https://voidphantoms.github.io/VoidPhantoms/games/guess-the-number/',
+            'https://voidphantoms.github.io/VoidPhantoms/liquid/',
+            'https://voidphantoms.github.io/AETHER-DRIFT/',
+            'href="#work"',
+        ):
+            with self.subTest(destination=destination):
+                self.assertIn(destination, hero)
+        self.assertLess(hero.index('href="https://voidphantoms.github.io/AETHER-DRIFT/"'), hero.index('href="#work"'))
+
+        self.assertTrue((ROOT / 'SmartSelect_20270101_123747_Instagram.png').is_file())
+        self.assertNotIn('SmartSelect_20270101_123747_Instagram.png', hero)
+        css = (ROOT / 'hero-layout.css').read_text(encoding='utf-8')
+        self.assertIn('@media(max-width:760px)', css)
+        self.assertIn('prefers-reduced-motion', css)
+        self.assertIn('.hero-feature-strip', css)
+
     def test_python_renderer_reproduces_same_seed(self):
         first = ProceduralScene(842713).render(0.8)
         second = ProceduralScene(842713).render(0.8)

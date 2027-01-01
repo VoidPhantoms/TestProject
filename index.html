@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="motion.css?v=20261227-motion-pro-v2">
 <link rel="stylesheet" href="offline-arcade-link.css?v=20261227-offline-v1">
 <link rel="stylesheet" href="brand-identity.css?v=20261227-signature-v1">
-<link rel="stylesheet" href="hero-layout.css?v=20270101-blueprint-hero-v2">
+<link rel="stylesheet" href="hero-layout.css?v=20270101-wireframe-reference-v3">
 <script type="module" src="app.js?v=20261227-living-preview-v1"></script>
 <script type="module" src="prime.js?v=20261227-arcade-link"></script>
 <script type="module" src="cosmic-bg.js?v=20261227-cosmic-v1"></script>
@@ -52,32 +52,20 @@
 <section class="hero section-wrap hero-redesign" id="top" aria-labelledby="hero-title">
   <div class="hero-copy">
     <div class="availability"><span class="status-pulse" aria-hidden="true"></span><span>Independent developer · public engineering workspace</span></div>
-    <div class="hero-pillars" aria-label="Areas of focus">
-      <article class="hero-pillar">
-        <span class="hero-pillar-mark" aria-hidden="true">◈</span>
-        <span class="hero-pillar-copy"><span class="hero-pillar-label">01 / INTELLIGENCE</span><strong>Agentic systems</strong></span>
-      </article>
-      <article class="hero-pillar">
-        <span class="hero-pillar-mark" aria-hidden="true">✳</span>
-        <span class="hero-pillar-copy"><span class="hero-pillar-label">02 / IMMERSION</span><strong>Digital worlds</strong></span>
-      </article>
-      <article class="hero-pillar">
-        <span class="hero-pillar-mark" aria-hidden="true">⌘</span>
-        <span class="hero-pillar-copy"><span class="hero-pillar-label">03 / ENGINEERING</span><strong>Software tools</strong></span>
-      </article>
-    </div>
     <h1 id="hero-title">Build beyond<br><span>the expected.</span></h1>
     <p class="hero-lede">I explore the space between ambitious ideas and working software: agentic workflows, immersive 3D, native tools and thoughtful web experiences.</p>
-    <div class="hero-actions">
+    <div class="hero-actions hero-primary-actions">
       <a class="button button-primary" href="https://voidphantoms.github.io/VoidPhantoms/games/voting/" aria-label="Open VoidPhantoms Community Space">Community Space <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
       <a class="button button-quiet" href="https://github.com/VoidPhantoms" target="_blank" rel="noreferrer">View GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-      <a class="button button-arcade" href="https://voidphantoms.github.io/VoidPhantoms/games/tic-tac-toe/" aria-label="Play VoidPhantoms Tic-Tac-Toe">Play Tic-Tac-Toe <span aria-hidden="true">↗</span></a>
-      <a class="button button-arcade" href="https://voidphantoms.github.io/VoidPhantoms/tools/scientific-calculator/" aria-label="Open VoidPhantoms Prime Scientific Calculator">Scientific Calculator <span aria-hidden="true">↗</span></a>
-      <a class="button button-arcade" href="https://voidphantoms.github.io/VoidPhantoms/games/guess-the-number/" aria-label="Play VoidPhantoms Guess the Number">Guess the Number <span aria-hidden="true">↗</span></a>
-      <a class="button button-arcade" href="https://voidphantoms.github.io/VoidPhantoms/liquid/" aria-label="Open VoidPhantoms Liquid Canvas">Open Liquid Canvas <span aria-hidden="true">↗</span></a>
-      <a class="button button-arcade" href="https://voidphantoms.github.io/AETHER-DRIFT/" aria-label="Play AETHER-DRIFT">Play AETHER-DRIFT <span aria-hidden="true">↗</span></a>
-      <a class="button button-primary" href="#work">Explore selected work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
     </div>
+    <nav class="hero-quicklinks" aria-label="Project shortcuts">
+      <a href="https://voidphantoms.github.io/VoidPhantoms/games/tic-tac-toe/" aria-label="Play VoidPhantoms Tic-Tac-Toe">Play Tic-Tac-Toe</a>
+      <a href="https://voidphantoms.github.io/VoidPhantoms/tools/scientific-calculator/" aria-label="Open VoidPhantoms Prime Scientific Calculator">Scientific Calculator</a>
+      <a href="https://voidphantoms.github.io/VoidPhantoms/games/guess-the-number/" aria-label="Play VoidPhantoms Guess the Number">Guess the Number</a>
+      <a href="https://voidphantoms.github.io/VoidPhantoms/liquid/" aria-label="Open VoidPhantoms Liquid Canvas">Liquid Canvas</a>
+      <a href="https://voidphantoms.github.io/AETHER-DRIFT/" aria-label="Play AETHER-DRIFT">Play AETHER-DRIFT</a>
+      <a class="hero-work-link" href="#work">Explore selected work</a>
+    </nav>
     <div class="identity-line">
       <img id="profile-avatar" src="https://avatars.githubusercontent.com/u/336447101?v=4" alt="" width="42" height="42">
       <div><strong class="identity-wordmark" aria-label="VoidPhantoms"><span aria-hidden="true">VOID</span><span aria-hidden="true">PHANTOMS</span></strong><span>Building, learning, shipping.</span></div>
@@ -87,11 +75,6 @@
 
   <div class="hero-visual">
     <div class="scene-frame">
-      <div class="scene-chip-rail" aria-hidden="true">
-        <span><i>◈</i> ORBIT</span>
-        <span><i>◇</i> CORE</span>
-        <span><i>✳</i> FIELD</span>
-      </div>
       <div class="scene-topline"><span><i class="scene-dot"></i> LIVE 3D OBJECT</span><span class="mono">VP / CORE-01</span></div>
       <div class="scene-readout" aria-hidden="true"><span>RENDER PIPELINE</span><strong>THREE.JS / WEBGL</strong><small>PROCEDURAL / POINTER-RESPONSIVE</small></div>
       <canvas id="void-scene" aria-label="Interactive 3D VoidPhantoms kinetic core. Move the pointer to change its orientation."></canvas>
@@ -108,9 +91,30 @@
       <div class="scene-caption"><span>Procedural geometry</span><span>Real-time rendering</span></div>
       <div class="scene-coordinates mono">X <b id="coord-x">00.0</b><br>Y <b id="coord-y">00.0</b></div>
     </div>
-    <div class="visual-note"><span class="note-mark">✳</span><span>One canvas. Built in code.<br><b>Designed to move.</b></span></div>
+    <div class="visual-note" aria-label="Interactive Three.js scene">
+      <span class="visual-orbit-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="visual-note-copy">Interactive 3D core <b>Designed to move.</b></span>
+      <span class="visual-note-code mono">CORE-01</span>
+    </div>
   </div>
-  <div class="hero-bottomline"><span>SCROLL TO EXPLORE</span><span class="scroll-line" aria-hidden="true"></span><span class="mono">01 / 04</span></div>
+
+  <div class="hero-feature-strip" aria-label="Areas of focus">
+    <article class="hero-feature-card">
+      <span class="hero-feature-icon feature-agent" aria-hidden="true">◈</span>
+      <span class="hero-feature-copy"><strong>Agentic systems</strong><span>Agents and workflows that move from idea to action.</span></span>
+      <span class="hero-feature-signal" aria-hidden="true"></span>
+    </article>
+    <article class="hero-feature-card">
+      <span class="hero-feature-icon feature-worlds" aria-hidden="true">✳</span>
+      <span class="hero-feature-copy"><strong>Digital worlds</strong><span>Immersive 3D scenes and interactive experiences.</span></span>
+      <span class="hero-feature-signal" aria-hidden="true"></span>
+    </article>
+    <article class="hero-feature-card">
+      <span class="hero-feature-icon feature-tools" aria-hidden="true">⌘</span>
+      <span class="hero-feature-copy"><strong>Software tools</strong><span>Useful apps shaped around clear, reliable behaviour.</span></span>
+      <span class="hero-feature-signal" aria-hidden="true"></span>
+    </article>
+  </div>
 </section>
 
 <section class="metrics section-wrap" aria-label="Live GitHub statistics">
