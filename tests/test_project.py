@@ -142,6 +142,23 @@ class ProjectIntegrityTests(unittest.TestCase):
         self.assertIn('prefers-reduced-motion', css)
         self.assertIn('.hero-feature-strip', css)
 
+
+    def test_navigation_hides_arcade_calculator_and_guess_number_but_hero_keeps_links(self):
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        main_nav = html.split('<nav class="main-nav"', 1)[1].split('</nav>', 1)[0]
+        mobile_nav = html.split('<nav class="mobile-nav"', 1)[1].split('</nav>', 1)[0]
+        for label in ('Arcade', 'Calculator', 'Guess Number', 'Scientific Calculator', 'Guess the Number'):
+            with self.subTest(menu_label=label):
+                self.assertNotIn(f'>{label}<', main_nav)
+                self.assertNotIn(f'>{label}<', mobile_nav)
+        for href in (
+            'https://voidphantoms.github.io/VoidPhantoms/games/tic-tac-toe/',
+            'https://voidphantoms.github.io/VoidPhantoms/tools/scientific-calculator/',
+            'https://voidphantoms.github.io/VoidPhantoms/games/guess-the-number/',
+        ):
+            with self.subTest(hero_destination=href):
+                self.assertIn(href, html.split('<section class="hero section-wrap hero-redesign" id="top"', 1)[1].split('</section>', 1)[0])
+
     def test_python_renderer_reproduces_same_seed(self):
         first = ProceduralScene(842713).render(0.8)
         second = ProceduralScene(842713).render(0.8)
