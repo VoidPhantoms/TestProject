@@ -18,9 +18,17 @@
   align-items:center;
 }
 .hero-redesign .hero-copy{
+  position:relative;
   min-width:0;
   max-width:650px;
-  padding:0 0 18px;
+  padding:clamp(19px,2.1vw,27px);
+  border:1px solid rgba(192,165,255,.2);
+  border-radius:19px;
+  background:
+    radial-gradient(circle at 8% 0%,rgba(145,102,197,.16),transparent 36%),
+    linear-gradient(145deg,rgba(29,21,45,.91),rgba(13,10,22,.91));
+  box-shadow:0 22px 58px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter:blur(16px);
 }
 .hero-redesign .availability{
   margin-bottom:clamp(13px,1.8vh,21px);
@@ -235,7 +243,7 @@
     row-gap:25px;
     padding:38px 0 42px;
   }
-  .hero-redesign .hero-copy{max-width:760px;padding:0}
+  .hero-redesign .hero-copy{max-width:760px;padding:clamp(18px,3vw,24px)}
   .hero-redesign h1{font-size:clamp(3.35rem,8vw,5.1rem)}
   .hero-redesign .hero-lede{max-width:650px}
   .hero-redesign .hero-visual{width:100%;max-width:860px;margin-inline:auto}
@@ -245,6 +253,7 @@
 }
 @media(max-width:760px){
   .hero.hero-redesign{padding:34px 0 38px;row-gap:22px}
+  .hero-redesign .hero-copy{padding:17px 15px}
   .hero-redesign .availability{margin-bottom:14px;font-size:10px}
   .hero-redesign .hero-pillars{gap:7px;margin-bottom:20px}
   .hero-redesign .hero-pillar{min-height:64px;padding:8px 7px;gap:6px}
